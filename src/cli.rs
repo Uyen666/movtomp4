@@ -16,6 +16,8 @@ pub struct CliArgs {
     pub ffmpeg_path: Option<PathBuf>,
     /// Conversion options shared with the GUI.
     pub options: ConvertOptions,
+    /// Pause for Enter before exiting when any file fails (useful for OS context menus).
+    pub pause_on_error: bool,
 }
 
 /// Parse outcome for the dedicated `movtomp4-cli` executable.
@@ -43,6 +45,7 @@ pub fn help_text() -> String {
       --no-preserve-time    不保留原始 Metadata 與檔案修改時間\n  \
       --transcode           視訊編碼不相容 MP4 時自動轉碼為高品質 H.264 (CRF 18)\n  \
       --overwrite           若目標同名 .mp4 已存在直接覆寫 (預設自動加序號避開)\n  \
+      --pause-on-error      若有檔案失敗時暫停等待按 Enter (供右鍵選單呼叫用)\n  \
   -h, --help                顯示此說明\n  \
   -V, --version             顯示版本號\n",
         env!("CARGO_PKG_VERSION")
@@ -58,6 +61,7 @@ where
     let mut inputs = Vec::new();
     let mut ffmpeg_path = None;
     let mut options = ConvertOptions::default();
+    let mut pause_on_error = false;
 
     while let Some(arg) = iter.next() {
         match arg.as_str() {
@@ -74,6 +78,7 @@ where
             "--no-preserve-time" => options.preserve_timestamps = false,
             "--transcode" => options.allow_transcode_fallback = true,
             "--overwrite" => options.overwrite_policy = OverwritePolicy::Overwrite,
+            "--pause-on-error" => pause_on_error = true,
             "-o" | "--output" => match iter.next() {
                 Some(dir) => options.output_dir = Some(PathBuf::from(dir)),
                 None => {
@@ -109,7 +114,16 @@ where
         inputs,
         ffmpeg_path,
         options,
+        pause_on_error,
     })
+}
+
+fn maybe_pause(pause_on_error: bool) {
+    if pause_on_error {
+        eprintln!("按 Enter 鍵關閉視窗... (Press Enter to close...)");
+        let mut dummy = String::new();
+        let _ = std::io::stdin().read_line(&mut dummy);
+    }
 }
 
 /// Executes headless batch conversion and returns a process exit code (`0` on full success).
@@ -118,12 +132,14 @@ pub fn run_cli(args: CliArgs) -> i32 {
         eprintln!(
             "[錯誤] 找不到 FFmpeg！請將 ffmpeg 放在程式同目錄、加入系統 PATH，或使用 --ffmpeg 指定路徑。"
         );
+        maybe_pause(args.pause_on_error);
         return 2;
     };
 
     let files = collect_video_files(&args.inputs);
     if files.is_empty() {
         eprintln!("[錯誤] 在指定路徑中找不到支援的影片檔案 (.mov/.mkv/.m4v/.ts/.mts/.flv/.mp4)。");
+        maybe_pause(args.pause_on_error);
         return 1;
     }
 
@@ -192,6 +208,7 @@ pub fn run_cli(args: CliArgs) -> i32 {
     if failed == 0 {
         0
     } else {
+        maybe_pause(args.pause_on_error);
         1
     }
 }
