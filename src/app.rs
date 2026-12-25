@@ -562,12 +562,8 @@ impl eframe::App for RemuxApp {
                             lang.t("FFmpeg 就緒", "FFmpeg Ready"),
                             lang.ffmpeg_source(loc.source)
                         ),
-                    );
-                    ui.label(
-                        egui::RichText::new(loc.path.display().to_string())
-                            .small()
-                            .weak(),
-                    );
+                    )
+                    .on_hover_text(loc.path.display().to_string());
                 } else {
                     ui.colored_label(
                         egui::Color32::from_rgb(218, 54, 51),

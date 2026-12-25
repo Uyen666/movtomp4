@@ -20,6 +20,10 @@
   <a href="#-繁體中文">繁體中文</a> · <a href="#-english">English</a> · <a href="https://github.com/Uyen666/movtomp4/releases/latest"><strong>⬇ 下載最新版 / Download</strong></a>
 </p>
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="movtomp4 GUI screenshot showing 3-tier smart remux detection" width="760" />
+</p>
+
 ---
 
 ## 🇹🇼 繁體中文
