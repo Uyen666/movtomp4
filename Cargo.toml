@@ -9,7 +9,7 @@ default-run = "movtomp4"
 
 [dependencies]
 eframe = "0.27"
-rfd = "0.14"
+rfd = "0.18"
 crossbeam-channel = "0.5"
 
 [target.'cfg(windows)'.build-dependencies]
