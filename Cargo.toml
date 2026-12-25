@@ -1,10 +1,16 @@
 [package]
 name = "movtomp4"
-version = "0.1.0"
+version = "2.0.0"
 edition = "2021"
+description = "Cross-platform lossless-first MOV/MKV to MP4 smart remuxer built with Rust and egui"
 default-run = "movtomp4"
+
 [dependencies]
 eframe = "0.27"
 rfd = "0.14"
-ffmpeg-sidecar = { version = "1.1", features = ["download_ffmpeg"] }
-crossbeam-channel = "0.5" # To communicate download/conversion status to the UI thread
+crossbeam-channel = "0.5"
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1
